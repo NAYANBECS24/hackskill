@@ -1,0 +1,4027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Nexus | Cardano RWA Lending & Digital Sovereignty</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --cardano-purple: #0033AD;
+            --cardano-blue: #4C7EFF;
+            --cardano-cyan: #00FFFF;
+            --cardano-dark: #001D80;
+            --bg-main: #0a0e1a;
+            --bg-card: rgba(15, 23, 42, 0.65);
+            --bg-glass: rgba(20, 30, 58, 0.4);
+            --border: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .light-theme {
+            --bg-main: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-glass: rgba(0, 0, 0, 0.05);
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #111827 50%, #0f172a 100%);
+            color: var(--text);
+            min-height: 100vh;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 1s ease;
+        }
+        .loader.fade { opacity: 0; pointer-events: none; }
+        .loader-logo {
+            width: 120px; height: 120px;
+            background: linear-gradient(135deg, var(--cardano-purple), var(--cardano-blue));
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 80px rgba(76,126,255,.4);
+            margin-bottom: 2rem;
+        }
+        .loader-logo svg { width: 60px; color: white; }
+        .loader h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: .5rem;
+        }
+        .loader p { font-size: 1.3rem; color: var(--text-muted); }
+
+        @keyframes pulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1700px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Navbar */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+            background: rgba(10,14,26,0.8);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: .3s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        .nav-links a:hover, .nav-links a.active { 
+            color: white; 
+            background: rgba(76,126,255,.2);
+        }
+        .wallet-btn {
+            background: linear-gradient(135deg, var(--cardano-purple), var(--cardano-blue));
+            border: none;
+            color: white;
+            padding: 0.9rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            transition: .3s;
+        }
+        .wallet-btn.connected { background: var(--success); }
+        .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(76,126,255,.4); }
+        header h1 {
+            font-size: 3.5rem;
+            margin-bottom: .5rem;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p { font-size: 1.4rem; color: var(--text-muted); }
+
+        /* Stats Grid */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: .4s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card:hover { transform: translateY(-10px); border-color: var(--cardano-blue); }
+        .stat-card:hover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+        }
+        .stat-card h3 { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1rem; }
+        .stat-card .value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 1rem 0;
+        }
+        .stat-card .change {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: .3s;
+        }
+        .card:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .card-header h2 { font-size: 1.8rem; }
+
+        /* Trust & Credit Score Circle */
+        .circle-score {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 2rem auto;
+        }
+        .circle-score svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .circle-bg { fill: none; stroke: #1e293b; stroke-width: 14; }
+        .circle-fg {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 14;
+            stroke-linecap: round;
+            stroke-dasharray: 565;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+        .circle-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 3.5rem;
+            font-weight: 800;
+        }
+        .circle-label { font-size: 1.2rem; color: var(--text-muted); }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        canvas { border-radius: 16px; }
+
+        /* Asset List */
+        .asset-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-glass);
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            transition: .3s;
+            cursor: pointer;
+        }
+        .asset-item:hover { background: rgba(76,126,255,.15); transform: translateX(5px); }
+        .asset-icon {
+            width: 70px; height: 70px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        /* Activity */
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+            transition: .3s;
+        }
+        .activity-item:hover { background: rgba(255,255,255,0.05); padding-left: 1rem; padding-right: 1rem; border-radius: 12px; }
+        .activity-item:last-child { border: none; }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .action-btn {
+            padding: 2rem;
+            border-radius: 16px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: .3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .action-btn:hover { 
+            transform: translateY(-5px); 
+            border-color: var(--cardano-blue);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+        .tab {
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: .3s;
+            color: var(--text-muted);
+        }
+        .tab.active {
+            background: rgba(76,126,255,.2);
+            color: white;
+        }
+        .tab:hover:not(.active) {
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            animation: modalFadeIn 0.3s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .wallet-option {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin: 1rem 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: .3s;
+        }
+        .wallet-option:hover { background: rgba(76,126,255,.3); transform: translateX(5px); }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 1rem;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--cardano-blue);
+        }
+        .btn {
+            background: linear-gradient(135deg, var(--cardano-purple), var(--cardano-blue));
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76,126,255,.4);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .notification.error {
+            background: var(--danger);
+        }
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--bg-card);
+            color: var(--text);
+            text-align: center;
+            border-radius: 6px;
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-main);
+            border-left: 1px solid var(--border);
+            z-index: 1500;
+            transition: right 0.3s ease;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .mobile-nav.show {
+            right: 0;
+        }
+        .mobile-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .mobile-nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .mobile-nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 1rem;
+            border-radius: 8px;
+            transition: .3s;
+        }
+        .mobile-nav-links a:hover, .mobile-nav-links a.active {
+            background: rgba(76,126,255,.2);
+            color: white;
+        }
+        .mobile-nav-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1499;
+            display: none;
+        }
+        .mobile-nav-overlay.show {
+            display: block;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 100;
+            cursor: pointer;
+            transition: .3s;
+        }
+        .security-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: var(--border);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+        }
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: .3s;
+            left: 5px;
+        }
+        .theme-toggle.active {
+            background: var(--cardano-blue);
+        }
+        .theme-toggle.active::before {
+            left: calc(100% - 25px);
+        }
+        .theme-toggle i {
+            font-size: 0.8rem;
+            z-index: 1;
+        }
+        .theme-toggle .fa-sun { color: #f59e0b; }
+        .theme-toggle .fa-moon { color: #94a3b8; margin-left: auto; }
+
+        /* Advanced UI Components */
+        .advanced-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: .3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .advanced-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        .advanced-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        /* Risk Assessment Components */
+        .risk-meter {
+            height: 12px;
+            background: var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1rem 0;
+            position: relative;
+        }
+        .risk-level {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        .risk-low { background: var(--success); }
+        .risk-medium { background: var(--warning); }
+        .risk-high { background: var(--danger); }
+        
+        /* Asset Verification Badges */
+        .verification-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .verified { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .rejected { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        
+        /* Advanced Charts */
+        .chart-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .chart-period-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .chart-period {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .3s;
+            color: var(--text-muted);
+        }
+        .chart-period.active {
+            background: rgba(76,126,255,.2);
+            color: white;
+        }
+        
+        /* Advanced Widgets */
+        .widget {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: .3s;
+        }
+        .widget:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .widget-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .widget-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+        }
+        .widget-change {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .widget-change.positive { color: var(--success); }
+        .widget-change.negative { color: var(--danger); }
+        
+        /* Infographic Styles */
+        .infographic-container {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .infographic-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .infographic-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .infographic-card {
+            background: var(--bg-glass);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .infographic-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .infographic-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--cardano-blue), var(--cardano-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .infographic-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .infographic-card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .process-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 3rem 0;
+            position: relative;
+        }
+
+        .process-step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        .process-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 40px;
+            right: -50%;
+            width: 100%;
+            height: 2px;
+            background: var(--cardano-blue);
+            z-index: 1;
+        }
+
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: var(--bg-glass);
+            border: 2px solid var(--cardano-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--cardano-blue);
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-number {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: var(--cardano-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-description {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-table th {
+            background: var(--bg-glass);
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: var(--bg-glass);
+        }
+
+        .feature-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .feature-present {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .feature-absent {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--bg-glass);
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, var(--cardano-blue), var(--cardano-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .benefits-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--bg-glass);
+            border-radius: 12px;
+        }
+
+        .benefit-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--cardano-blue), var(--cardano-cyan));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .benefit-content h4 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .benefit-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Advanced Grid Layouts */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        }
+        @media (max-width: 768px) {
+            .stats { grid-template-columns: 1fr; }
+            header h1 { font-size: 2.5rem; }
+            .quick-actions { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .container { padding: 1rem; }
+            nav { padding: 1rem; }
+            .security-badge { bottom: 1rem; right: 1rem; }
+            .process-flow { flex-direction: column; gap: 2rem; }
+            .process-step:not(:last-child)::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading -->
+    <div class="loader" id="loader">
+        <div class="loader-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+        </div>
+        <h1>Sovereign Nexus</h1>
+        <p>Cardano Real-World Asset Protocol Initializing...</p>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Operation completed successfully!</span>
+    </div>
+
+    <!-- Mobile Nav Overlay -->
+    <div class="mobile-nav-overlay" id="mobileNavOverlay"></div>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-header">
+            <div class="logo" style="font-size: 1.5rem;">
+                <div class="loader-logo" style="width:40px;height:40px;margin:0;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                Sovereign Nexus
+            </div>
+            <button class="close-modal" id="closeMobileNav">&times;</button>
+        </div>
+        <div class="mobile-nav-links">
+            <a href="#" class="active" data-tab="dashboard">Dashboard</a>
+            <a href="#" data-tab="assets">Assets</a>
+            <a href="#" data-tab="lending">Lending</a>
+            <a href="#" data-tab="credit">Credit</a>
+            <a href="#" data-tab="intents">Intents</a>
+            <a href="#" data-tab="governance">Governance</a>
+        </div>
+        <button class="wallet-btn" id="mobileWalletBtn">
+            <i class="fas fa-wallet"></i>
+            Connect Wallet
+        </button>
+    </div>
+
+    <nav>
+        <div class="logo" id="logo">
+            <div class="loader-logo" style="width:50px;height:50px;margin:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            Sovereign Nexus
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active" data-tab="dashboard">Dashboard</a>
+           <a href="assets" data-tab="assets">Assets</a>
+            <a href="lending" data-tab="lending">Lending</a>
+            <a href="credit" data-tab="credit">Credit</a>
+            <a href="intents" data-tab="intents">Intents</a>
+            <a href="governance" data-tab="governance">Governance</a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <button class="wallet-btn" id="walletBtn">
+                <i class="fas fa-wallet"></i>
+                Connect Wallet
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <header>
+                <h1 id="dashboard-title">Welcome to Sovereign Nexus</h1>
+                <p id="dashboard-subtitle">Connect your wallet to access on-chain real-world asset lending & digital identity on Cardano</p>
+            </header>
+
+            <!-- Big Stats -->
+            <div class="stats" id="stats-container">
+                <div class="stat-card" id="portfolioStat">
+                    <h3>Total Portfolio Value</h3>
+                    <div class="value">₹0</div>
+                    <div class="change">Connect wallet to view</div>
+                </div>
+                <div class="stat-card" id="trustStat">
+                    <h3>On-Chain Trust Score</h3>
+                    <div class="value">0</div>
+                    <div class="change">Connect wallet to view</div>
+                </div>
+                <div class="stat-card" id="creditStat">
+                    <h3>Credit Score</h3>
+                    <div class="value">0</div>
+                    <div class="change">Connect wallet to view</div>
+                </div>
+                <div class="stat-card" id="loansStat">
+                    <h3>Active Loans</h3>
+                    <div class="value">0</div>
+                    <div class="change">Connect wallet to view</div>
+                </div>
+            </div>
+
+            <!-- Advanced Dashboard Widgets -->
+            <div class="grid-3" id="advanced-widgets" style="display: none;">
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">Portfolio Allocation</div>
+                        <i class="fas fa-chart-pie" style="color: var(--cardano-blue);"></i>
+                    </div>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                </div>
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">Risk Assessment</div>
+                        <i class="fas fa-shield-alt" style="color: var(--success);"></i>
+                    </div>
+                    <div class="widget-value" id="risk-score">0%</div>
+                    <div class="risk-meter">
+                        <div class="risk-level risk-low" id="risk-level" style="width: 0%;"></div>
+                    </div>
+                    <div class="widget-change positive" id="risk-change">
+                        <i class="fas fa-arrow-up"></i> 5% improvement
+                    </div>
+                </div>
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-title">Monthly Income</div>
+                        <i class="fas fa-money-bill-wave" style="color: var(--success);"></i>
+                    </div>
+                    <div class="widget-value" id="monthly-income">₹0</div>
+                    <div class="chart-container" style="height: 100px;">
+                        <canvas id="incomeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infographics Section -->
+            <div class="infographic-container">
+                <!-- Problem Statement -->
+                <div class="infographic-section">
+                    <h2 class="infographic-title">The Problem We're Solving</h2>
+                    <div class="infographic-grid">
+                        <div class="infographic-card">
+                            <div class="infographic-icon">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <h3>Limited Access to Credit</h3>
+                            <p>Traditional financial systems exclude millions from accessing credit due to lack of formal documentation or credit history.</p>
+                        </div>
+                        <div class="infographic-card">
+                            <div class="infographic-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h3>Illiquid Real-World Assets</h3>
+                            <p>Billions in real estate, gold, and other assets remain illiquid and inaccessible for generating liquidity.</p>
+                        </div>
+                        <div class="infographic-card">
+                            <div class="infographic-icon">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <h3>Digital Identity Fragmentation</h3>
+                            <p>Users lack control over their digital identities and credit reputations across platforms.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solution Overview -->
+                <div class="infographic-section">
+                    <h2 class="infographic-title">Our Blockchain Solution</h2>
+                    <div class="process-flow">
+                        <div class="process-step">
+                            <div class="step-icon">
+                                <i class="fas fa-id-card"></i>
+                                <div class="step-number">1</div>
+                            </div>
+                            <div class="step-title">Digital Identity</div>
+                            <div class="step-description">Create self-sovereign identity on Cardano blockchain</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-icon">
+                                <i class="fas fa-coins"></i>
+                                <div class="step-number">2</div>
+                            </div>
+                            <div class="step-title">Asset Tokenization</div>
+                            <div class="step-description">Mint RWA tokens representing real-world assets</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-icon">
+                                <i class="fas fa-hand-holding-usd"></i>
+                                <div class="step-number">3</div>
+                            </div>
+                            <div class="step-title">Lending Marketplace</div>
+                            <div class="step-description">Access liquidity against tokenized assets</div>
+                        </div>
+                        <div class="process-step">
+                            <div class="step-icon">
+                                <i class="fas fa-chart-bar"></i>
+                                <div class="step-number">4</div>
+                            </div>
+                            <div class="step-title">Credit Building</div>
+                            <div class="step-description">Build on-chain credit reputation with every transaction</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Opportunity -->
+                <div class="infographic-section">
+                    <h2 class="infographic-title">Market Opportunity</h2>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">$16T</div>
+                            <div class="stat-label">Global RWA Market</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">1.7B</div>
+                            <div class="stat-label">Unbanked Adults</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">$5T</div>
+                            <div class="stat-label">DeFi Market Potential</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">85%</div>
+                            <div class="stat-label">Asset Illiquidity</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Benefits -->
+                <div class="infographic-section">
+                    <h2 class="infographic-title">Key Benefits</h2>
+                    <div class="benefits-list">
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <i class="fas fa-unlock"></i>
+                            </div>
+                            <div class="benefit-content">
+                                <h4>Financial Inclusion</h4>
+                                <p>Access to credit for the unbanked and underbanked populations</p>
+                            </div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="benefit-content">
+                                <h4>Enhanced Security</h4>
+                                <p>Blockchain-based verification and immutable transaction records</p>
+                            </div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="benefit-content">
+                                <h4>Instant Liquidity</h4>
+                                <p>Quick access to funds against your real-world assets</p>
+                            </div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="benefit-content">
+                                <h4>Credit Building</h4>
+                                <p>Build verifiable credit history with every transaction</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competitive Advantage -->
+                <div class="infographic-section">
+                    <h2 class="infographic-title">Competitive Advantage</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Sovereign Nexus</th>
+                                <th>Traditional Finance</th>
+                                <th>Other DeFi Platforms</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Real-World Asset Support</td>
+                                <td><span class="feature-badge feature-present">✓ Full Support</span></td>
+                                <td><span class="feature-badge feature-present">✓ Limited</span></td>
+                                <td><span class="feature-badge feature-absent">✗ Minimal</span></td>
+                            </tr>
+                            <tr>
+                                <td>Digital Identity Integration</td>
+                                <td><span class="feature-badge feature-present">✓ Built-in</span></td>
+                                <td><span class="feature-badge feature-absent">✗ None</span></td>
+                                <td><span class="feature-badge feature-absent">✗ Limited</span></td>
+                            </tr>
+                            <tr>
+                                <td>Cross-Border Access</td>
+                                <td><span class="feature-badge feature-present">✓ Global</span></td>
+                                <td><span class="feature-badge feature-absent">✗ Restricted</span></td>
+                                <td><span class="feature-badge feature-present">✓ Available</span></td>
+                            </tr>
+                            <tr>
+                                <td>Transaction Speed</td>
+                                <td><span class="feature-badge feature-present">✓ Instant</span></td>
+                                <td><span class="feature-badge feature-absent">✗ 3-5 Days</span></td>
+                                <td><span class="feature-badge feature-present">✓ Fast</span></td>
+                            </tr>
+                            <tr>
+                                <td>Credit Building</td>
+                                <td><span class="feature-badge feature-present">✓ On-Chain</span></td>
+                                <td><span class="feature-badge feature-present">✓ Traditional</span></td>
+                                <td><span class="feature-badge feature-absent">✗ None</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <!-- Left Column -->
+                <div>
+                    <!-- Trust Score -->
+                    <div class="advanced-card">
+                        <div class="card-header">
+                            <h2>On-Chain Trust Score</h2>
+                            <span class="verification-badge verified" id="trust-rank">Not Ranked</span>
+                        </div>
+                        <div class="circle-score">
+                            <svg>
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#4C7EFF"/>
+                                        <stop offset="100%" stop-color="#00FFFF"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="circle-bg" cx="110" cy="110" r="90"></circle>
+                                <circle class="circle-fg" cx="110" cy="110" r="90" stroke-dashoffset="565"></circle>
+                            </svg>
+                            <div class="circle-text" id="trust-score-display">0<span style="font-size:1.2rem;">/100</span></div>
+                        </div>
+                        <p class="circle-label" id="trust-description" style="text-align:center;">Connect wallet to view your trust score</p>
+                    </div>
+
+                    <!-- Portfolio Performance Chart -->
+                    <div class="advanced-card" style="margin-top:2.5rem;">
+                        <div class="card-header">
+                            <h2>Portfolio Growth</h2>
+                            <div class="chart-period-selector">
+                                <div class="chart-period active" data-period="7d">7D</div>
+                                <div class="chart-period" data-period="30d">1M</div>
+                                <div class="chart-period" data-period="90d">3M</div>
+                                <div class="chart-period" data-period="1y">1Y</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="portfolioChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Assets -->
+                    <div class="advanced-card" style="margin-top:2.5rem;">
+                        <div class="card-header"><h2>Your RWAs & NFTs</h2></div>
+                        <div id="assets-list">
+                            <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                                <i class="fas fa-wallet" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                                <p>Connect your wallet to view assets</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div>
+                    <!-- Quick Actions -->
+                    <div class="advanced-card">
+                        <div class="card-header"><h2>Quick Actions</h2></div>
+                        <div class="quick-actions">
+                            <button class="action-btn" id="mintRwaBtn">
+                                <div style="font-size:3rem;margin-bottom:1rem;color:var(--cardano-blue);"><i class="fas fa-coins"></i></div>
+                                <h3>Mint New RWA</h3>
+                            </button>
+                            <button class="action-btn" id="borrowBtn">
+                                <div style="font-size:3rem;margin-bottom:1rem;color:var(--success);"><i class="fas fa-hand-holding-usd"></i></div>
+                                <h3>Borrow Against Assets</h3>
+                            </button>
+                            <button class="action-btn" id="intentBtn">
+                                <div style="font-size:3rem;margin-bottom:1rem;color:#a855f7;"><i class="fas fa-bullseye"></i></div>
+                                <h3>Create Intent</h3>
+                            </button>
+                            <button class="action-btn" id="creditReportBtn">
+                                <div style="font-size:3rem;margin-bottom:1rem;color:#f59e0b;"><i class="fas fa-file-invoice"></i></div>
+                                <h3>Credit Report</h3>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="advanced-card" style="margin-top:2.5rem;">
+                        <div class="card-header"><h2>Recent Activity</h2></div>
+                        <div id="activity-list">
+                            <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                                <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                                <p>No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Market Insights -->
+                    <div class="advanced-card" style="margin-top:2.5rem;">
+                        <div class="card-header">
+                            <h2>Market Insights</h2>
+                            <i class="fas fa-chart-line" style="color: var(--cardano-blue);"></i>
+                        </div>
+                        <div id="market-insights">
+                            <div class="activity-item">
+                                <div style="width:50px;height:50px;background:var(--success);border-radius:12px;display:grid;place-items:center;color:white;font-size:1.5rem;">
+                                    <i class="fas fa-home"></i>
+                                </div>
+                                <div style="flex:1;">
+                                    <p><strong>Real Estate Demand Up 12%</strong></p>
+                                    <span style="color:var(--text-muted)">Mumbai and Bangalore leading growth</span>
+                                </div>
+                                <span style="color:var(--success)">+12%</span>
+                            </div>
+                            <div class="activity-item">
+                                <div style="width:50px;height:50px;background:var(--warning);border-radius:12px;display:grid;place-items:center;color:white;font-size:1.5rem;">
+                                    <i class="fas fa-coins"></i>
+                                </div>
+                                <div style="flex:1;">
+                                    <p><strong>Gold Prices Stable</strong></p>
+                                    <span style="color:var(--text-muted)">Safe haven assets in high demand</span>
+                                </div>
+                                <span style="color:var(--warning)">+0.5%</span>
+                            </div>
+                            <div class="activity-item">
+                                <div style="width:50px;height:50px;background:var(--cardano-blue);border-radius:12px;display:grid;place-items:center;color:white;font-size:1.5rem;">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <div style="flex:1;">
+                                    <p><strong>Lending Rates Drop</strong></p>
+                                    <span style="color:var(--text-muted)">Average APR down 0.8% this month</span>
+                                </div>
+                                <span style="color:var(--cardano-blue)">-0.8%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assets Tab -->
+        <div class="tab-content" id="assets">
+            <header>
+                <h1>Your Digital Assets</h1>
+                <p>Manage your real-world assets, NFTs, and digital credentials</p>
+            </header>
+
+            <div class="tabs">
+                <div class="tab active" data-asset-tab="all">All Assets</div>
+                <div class="tab" data-asset-tab="rwa">Real World Assets</div>
+                <div class="tab" data-asset-tab="nft">NFTs</div>
+                <div class="tab" data-asset-tab="credentials">Credentials</div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Asset Portfolio</h2>
+                        <button class="btn" id="addAssetBtn">
+                            <i class="fas fa-plus"></i> Add Asset
+                        </button>
+                    </div>
+                    <div id="assetList">
+                        <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <i class="fas fa-coins" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>No assets found. Connect your wallet or mint a new RWA.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Asset Details</h2></div>
+                    <div id="assetDetails">
+                        <p style="text-align: center; padding: 2rem; color: var(--text-muted);">Select an asset to view details</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lending Tab -->
+        <div class="tab-content" id="lending">
+            <header>
+                <h1>Lending & Borrowing</h1>
+                <p>Access liquidity against your assets or earn yield by lending</p>
+            </header>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Available Credit</h3>
+                    <div class="value" id="available-credit">₹0</div>
+                    <div class="change">Based on your collateral</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Current APR</h3>
+                    <div class="value" id="current-apr">0%</div>
+                    <div class="change">Variable rate</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Outstanding Loans</h3>
+                    <div class="value" id="outstanding-loans">₹0</div>
+                    <div class="change">Across 0 loans</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Collateral Value</h3>
+                    <div class="value" id="collateral-value">₹0</div>
+                    <div class="change">Connect wallet to view</div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header"><h2>Loan Offers</h2></div>
+                    <div id="loanOffers">
+                        <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <i class="fas fa-hand-holding-usd" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>No loan offers available</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Create Loan Request</h2></div>
+                    <div class="form-group">
+                        <label for="loanAmount">Loan Amount (₹)</label>
+                        <input type="number" id="loanAmount" class="form-control" placeholder="Enter amount">
+                    </div>
+                    <div class="form-group">
+                        <label for="loanDuration">Loan Duration (months)</label>
+                        <input type="number" id="loanDuration" class="form-control" placeholder="Enter duration">
+                    </div>
+                    <div class="form-group">
+                        <label for="collateralSelect">Select Collateral</label>
+                        <select id="collateralSelect" class="form-control">
+                            <option value="">Choose an asset</option>
+                        </select>
+                    </div>
+                    <button class="btn" id="requestLoanBtn">
+                        <i class="fas fa-paper-plane"></i> Submit Loan Request
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credit Tab -->
+        <div class="tab-content" id="credit">
+            <header>
+                <h1>Credit & Identity</h1>
+                <p>Manage your on-chain identity and credit reputation</p>
+            </header>
+
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Credit Score Analysis</h2>
+                        <button class="btn" id="refreshCreditBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="circle-score">
+                        <svg>
+                            <defs>
+                                <linearGradient id="creditGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#10b981"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="circle-bg" cx="110" cy="110" r="90"></circle>
+                            <circle class="circle-fg" id="creditCircle" cx="110" cy="110" r="90" stroke-dashoffset="565"></circle>
+                        </svg>
+                        <div class="circle-text" id="credit-score-display">0<span style="font-size:1.2rem;">/850</span></div>
+                    </div>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <p class="circle-label" id="credit-description">Connect wallet to view your credit score</p>
+                        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+                            <span style="background:var(--success);color:white;padding:.4rem 1rem;border-radius:999px;font-size:.9rem;" id="credit-rank">Not Ranked</span>
+                            <span style="background:var(--cardano-blue);color:white;padding:.4rem 1rem;border-radius:999px;font-size:.9rem;" id="credit-trend">No Data</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Credit Factors</h2></div>
+                    <div id="creditFactors">
+                        <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            <i class="fas fa-chart-bar" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>Connect wallet to view credit factors</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2.5rem;">
+                <div class="card-header"><h2>Credit History</h2></div>
+                <div id="creditHistory">
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No credit history available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Intents Tab -->
+        <div class="tab-content" id="intents">
+            <header>
+                <h1>Intents Marketplace</h1>
+                <p>Express your financial intents and discover matching opportunities</p>
+            </header>
+
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Create New Intent</h2>
+                    </div>
+                    <div class="form-group">
+                        <label for="intentType">Intent Type</label>
+                        <select id="intentType" class="form-control">
+                            <option value="">Select intent type</option>
+                            <option value="borrow">I want to borrow</option>
+                            <option value="lend">I want to lend</option>
+                            <option value="invest">I want to invest</option>
+                            <option value="sell">I want to sell assets</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="intentAmount">Amount (₹)</label>
+                        <input type="number" id="intentAmount" class="form-control" placeholder="Enter amount">
+                    </div>
+                    <div class="form-group">
+                        <label for="intentDescription">Description</label>
+                        <textarea id="intentDescription" class="form-control" placeholder="Describe your intent..." rows="3"></textarea>
+                    </div>
+                    <button class="btn" id="createIntentBtn">
+                        <i class="fas fa-bullseye"></i> Create Intent
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Active Intents</h2></div>
+                    <div id="intentsList">
+                        <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            <i class="fas fa-bullseye" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>No active intents found</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Governance Tab -->
+        <div class="tab-content" id="governance">
+            <header>
+                <h1>Governance & Voting</h1>
+                <p>Participate in protocol governance and decision making</p>
+            </header>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Governance Power</h3>
+                    <div class="value" id="governance-power">0 NEX</div>
+                    <div class="change">Based on your holdings</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Proposals</h3>
+                    <div class="value" id="active-proposals">0</div>
+                    <div class="change">Requiring your vote</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Voting Participation</h3>
+                    <div class="value" id="voting-participation">0%</div>
+                    <div class="change">Your voting history</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Delegated Votes</h3>
+                    <div class="value" id="delegated-votes">0</div>
+                    <div class="change">Votes delegated to you</div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card">
+                    <div class="card-header"><h2>Active Proposals</h2></div>
+                    <div id="proposalsList">
+                        <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <i class="fas fa-vote-yea" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>No active proposals at this time</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Your Voting Power</h2></div>
+                    <div id="votingPower">
+                        <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            <i class="fas fa-chart-pie" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>Connect wallet to view voting power</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Badge -->
+    <div class="security-badge">
+        <i class="fas fa-shield-alt" style="color: var(--success);"></i>
+        <span>Secure Connection</span>
+    </div>
+
+    <!-- Wallet Modal -->
+    <div class="modal" id="walletModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeWalletModal">&times;</button>
+            <h2 style="margin-bottom:2rem;">Connect Cardano Wallet</h2>
+            <div class="wallet-option" data-wallet="nami">
+                <i class="fas fa-wallet"></i>
+                Nami Wallet
+            </div>
+            <div class="wallet-option" data-wallet="eternl">
+                <i class="fas fa-wallet"></i>
+                Eternl
+            </div>
+            <div class="wallet-option" data-wallet="flint">
+                <i class="fas fa-wallet"></i>
+                Flint
+            </div>
+            <div class="wallet-option" data-wallet="lace">
+                <i class="fas fa-wallet"></i>
+                Lace Wallet
+            </div>
+            <button class="btn btn-secondary" style="margin-top:2rem;width:100%;" id="cancelWalletBtn">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- Mint RWA Modal -->
+    <div class="modal" id="mintRwaModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeMintModal">&times;</button>
+            <h2 style="margin-bottom:2rem;">Mint New Real World Asset</h2>
+            <div class="form-group">
+                <label for="assetName">Asset Name</label>
+                <input type="text" id="assetName" class="form-control" placeholder="Enter asset name">
+            </div>
+            <div class="form-group">
+                <label for="assetValue">Estimated Value (₹)</label>
+                <input type="number" id="assetValue" class="form-control" placeholder="Enter value">
+            </div>
+            <div class="form-group">
+                <label for="assetType">Asset Type</label>
+                <select id="assetType" class="form-control">
+                    <option value="real_estate">Real Estate</option>
+                    <option value="gold">Gold</option>
+                    <option value="art">Art</option>
+                    <option value="vehicle">Vehicle</option>
+                    <option value="agricultural">Agricultural Land</option>
+                    <option value="commercial">Commercial Property</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="assetDescription">Description</label>
+                <textarea id="assetDescription" class="form-control" placeholder="Enter asset description" rows="3"></textarea>
+            </div>
+            <button class="btn" id="confirmMintBtn">
+                <i class="fas fa-coins"></i> Mint RWA Token
+            </button>
+        </div>
+    </div>
+
+    <!-- Borrow Modal -->
+    <div class="modal" id="borrowModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeBorrowModal">&times;</button>
+            <h2 style="margin-bottom:2rem;">Borrow Against Assets</h2>
+            <div class="form-group">
+                <label for="borrowAmount">Loan Amount (₹)</label>
+                <input type="number" id="borrowAmount" class="form-control" placeholder="Enter amount">
+            </div>
+            <div class="form-group">
+                <label for="borrowCollateral">Select Collateral</label>
+                <select id="borrowCollateral" class="form-control">
+                    <option value="">Choose collateral</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Loan Terms</label>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                    <span>APR: <span id="loan-apr">12.5%</span></span>
+                    <span>Duration: 12 months</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="ltv-progress" style="width: 0%;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-muted);">
+                    <span>Collateral Ratio: <span id="ltv-ratio">0%</span></span>
+                    <span>Required: 60%</span>
+                </div>
+            </div>
+            <button class="btn" id="confirmBorrowBtn">
+                <i class="fas fa-hand-holding-usd"></i> Confirm Borrow
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const appState = {
+            walletConnected: false,
+            currentTab: 'dashboard',
+            user: null,
+            assets: [],
+            loans: [],
+            creditScore: null,
+            transactions: [],
+            walletAddress: null,
+            jwtToken: null,
+            intents: [],
+            proposals: [],
+            creditHistory: []
+        };
+
+        // Python Flask Backend Simulation
+        class SovereignNexusBackend {
+            constructor() {
+                this.users = new Map();
+                this.assets = new Map();
+                this.loans = new Map();
+                this.creditScores = new Map();
+                this.transactions = new Map();
+                this.loanOffers = new Map();
+                this.intents = new Map();
+                this.proposals = new Map();
+                this.creditHistory = new Map();
+                this.nextId = {
+                    user: 1,
+                    asset: 1,
+                    loan: 1,
+                    transaction: 1,
+                    intent: 1,
+                    proposal: 1
+                };
+                
+                this.initializeSampleData();
+            }
+
+            initializeSampleData() {
+                // Initialize with Indian user data
+                const sampleUsers = [
+                    {
+                        id: 1,
+                        wallet_address: "addr_test1qzk9lyh7g0p7d8n8n7k2vzq6xqjz5q5vq5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5vqzk9lyh",
+                        email: "raj.sharma@example.com",
+                        name: "Raj Sharma",
+                        location: "Mumbai, Maharashtra"
+                    },
+                    {
+                        id: 2,
+                        wallet_address: "addr_test1qpk9lyh7g0p7d8n8n7k2vzq6xqjz5q5vq5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5v5vqpk9lyh",
+                        email: "priya.patel@example.com",
+                        name: "Priya Patel",
+                        location: "Ahmedabad, Gujarat"
+                    }
+                ];
+
+                sampleUsers.forEach(user => {
+                    this.users.set(user.wallet_address, user);
+                    this.creditScores.set(user.id, this.generateCreditScore(user));
+                    this.creditHistory.set(user.id, this.generateCreditHistory(user.id));
+                });
+
+                // Initialize sample Indian assets
+                const sampleAssets = [
+                    {
+                        id: 1,
+                        user_id: 1,
+                        name: "Mumbai Apartment - Bandra West",
+                        description: "2BHK luxury apartment in prime Bandra location",
+                        asset_type: "real_estate",
+                        value_inr: 28500000,
+                        location: "Bandra West, Mumbai",
+                        token_id: "asset_mumbai_bandra_001",
+                        is_verified: true,
+                        is_collateral: false,
+                        metadata: {
+                            area: "950 sq ft",
+                            year_built: 2018,
+                            amenities: ["Swimming Pool", "Gym", "24x7 Security"]
+                        }
+                    },
+                    {
+                        id: 2,
+                        user_id: 1,
+                        name: "Gold Investment - 24K",
+                        description: "Physical gold bars stored in secure vault",
+                        asset_type: "gold",
+                        value_inr: 1250000,
+                        location: "Secure Vault, Mumbai",
+                        token_id: "asset_gold_001",
+                        is_verified: true,
+                        is_collateral: true,
+                        metadata: {
+                            weight: "500 grams",
+                            purity: "99.9%",
+                            storage: "Bank Vault"
+                        }
+                    },
+                    {
+                        id: 3,
+                        user_id: 2,
+                        name: "Agricultural Land - Punjab",
+                        description: "Fertile agricultural land for wheat cultivation",
+                        asset_type: "agricultural",
+                        value_inr: 7500000,
+                        location: "Ludhiana, Punjab",
+                        token_id: "asset_land_punjab_001",
+                        is_verified: true,
+                        is_collateral: false,
+                        metadata: {
+                            area: "5 acres",
+                            soil_type: "Alluvial",
+                            water_source: "Tube Well"
+                        }
+                    },
+                    {
+                        id: 4,
+                        user_id: 2,
+                        name: "Commercial Shop - Delhi",
+                        description: "Prime retail space in Connaught Place",
+                        asset_type: "commercial",
+                        value_inr: 15000000,
+                        location: "Connaught Place, Delhi",
+                        token_id: "asset_commercial_delhi_001",
+                        is_verified: true,
+                        is_collateral: true,
+                        metadata: {
+                            area: "800 sq ft",
+                            footfall: "High",
+                            lease_type: "Commercial"
+                        }
+                    }
+                ];
+
+                sampleAssets.forEach(asset => {
+                    this.assets.set(asset.id, asset);
+                });
+
+                // Initialize sample loans
+                const sampleLoans = [
+                    {
+                        id: 1,
+                        user_id: 1,
+                        loan_amount: 5000000,
+                        collateral_amount: 28500000,
+                        interest_rate: 12.5,
+                        duration_days: 180,
+                        status: "active",
+                        collateral_assets: [1],
+                        loan_terms: {
+                            ltv_ratio: 17.5,
+                            emi_amount: 450000,
+                            start_date: "2024-01-15"
+                        }
+                    },
+                    {
+                        id: 2,
+                        user_id: 2,
+                        loan_amount: 3000000,
+                        collateral_amount: 15000000,
+                        interest_rate: 11.8,
+                        duration_days: 365,
+                        status: "active",
+                        collateral_assets: [4],
+                        loan_terms: {
+                            ltv_ratio: 20.0,
+                            emi_amount: 275000,
+                            start_date: "2024-02-01"
+                        }
+                    }
+                ];
+
+                sampleLoans.forEach(loan => {
+                    this.loans.set(loan.id, loan);
+                });
+
+                // Initialize loan offers
+                const sampleLoanOffers = [
+                    {
+                        id: 1,
+                        lender_id: 0, // System offers
+                        max_amount: 10000000,
+                        min_amount: 500000,
+                        interest_rate: 11.5,
+                        max_duration_days: 730,
+                        accepted_asset_types: ["real_estate", "commercial"],
+                        description: "Prime Real Estate Loan"
+                    },
+                    {
+                        id: 2,
+                        lender_id: 0,
+                        max_amount: 5000000,
+                        min_amount: 100000,
+                        interest_rate: 13.2,
+                        max_duration_days: 365,
+                        accepted_asset_types: ["gold", "art"],
+                        description: "Precious Assets Loan"
+                    },
+                    {
+                        id: 3,
+                        lender_id: 0,
+                        max_amount: 20000000,
+                        min_amount: 1000000,
+                        interest_rate: 10.8,
+                        max_duration_days: 1095,
+                        accepted_asset_types: ["agricultural"],
+                        description: "Agricultural Development Loan"
+                    }
+                ];
+
+                sampleLoanOffers.forEach(offer => {
+                    this.loanOffers.set(offer.id, offer);
+                });
+
+                // Initialize sample intents
+                const sampleIntents = [
+                    {
+                        id: 1,
+                        user_id: 1,
+                        intent_type: "borrow",
+                        amount: 2000000,
+                        description: "Looking for short-term loan against gold assets",
+                        status: "active",
+                        created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+                    },
+                    {
+                        id: 2,
+                        user_id: 2,
+                        intent_type: "lend",
+                        amount: 5000000,
+                        description: "Interested in lending against real estate collateral",
+                        status: "active",
+                        created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString()
+                    }
+                ];
+
+                sampleIntents.forEach(intent => {
+                    this.intents.set(intent.id, intent);
+                });
+
+                // Initialize sample proposals
+                const sampleProposals = [
+                    {
+                        id: 1,
+                        title: "Increase LTV Ratio for Gold Assets",
+                        description: "Proposal to increase maximum LTV ratio for gold-backed loans from 60% to 70%",
+                        status: "active",
+                        votes_for: 1250000,
+                        votes_against: 450000,
+                        end_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+                    },
+                    {
+                        id: 2,
+                        title: "Add Support for Agricultural Equipment",
+                        description: "Proposal to add agricultural equipment as acceptable collateral type",
+                        status: "active",
+                        votes_for: 980000,
+                        votes_against: 320000,
+                        end_date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
+                    }
+                ];
+
+                sampleProposals.forEach(proposal => {
+                    this.proposals.set(proposal.id, proposal);
+                });
+            }
+
+            generateCreditScore(user) {
+                // Generate realistic Indian credit score
+                const baseScore = Math.floor(Math.random() * 200) + 650; // 650-850 range
+                const trustScore = Math.floor(Math.random() * 30) + 70; // 70-100 range
+                
+                return {
+                    user_id: user.id,
+                    trust_score: trustScore,
+                    credit_score: baseScore,
+                    on_chain_reputation: (Math.random() * 2 + 3).toFixed(1), // 3.0-5.0
+                    identity_verified: true,
+                    kyc_level: "verified",
+                    last_updated: new Date().toISOString(),
+                    credit_factors: {
+                        payment_history: Math.floor(Math.random() * 20) + 80,
+                        credit_utilization: Math.floor(Math.random() * 30) + 20,
+                        credit_age: Math.floor(Math.random() * 10) + 5,
+                        credit_mix: Math.floor(Math.random() * 20) + 70,
+                        new_credit: Math.floor(Math.random() * 20) + 75
+                    }
+                };
+            }
+
+            generateCreditHistory(userId) {
+                const months = 12;
+                const history = [];
+                let currentScore = 650;
+                
+                for (let i = months - 1; i >= 0; i--) {
+                    const date = new Date();
+                    date.setMonth(date.getMonth() - i);
+                    
+                    // Simulate score changes
+                    const change = Math.floor(Math.random() * 20) - 5;
+                    currentScore = Math.max(300, Math.min(850, currentScore + change));
+                    
+                    history.push({
+                        date: date.toISOString().split('T')[0],
+                        score: currentScore,
+                        change: change
+                    });
+                }
+                
+                return history;
+            }
+
+            // Authentication methods
+            async authenticateWallet(walletAddress, signature, message) {
+                try {
+                    let user = this.users.get(walletAddress);
+                    
+                    if (!user) {
+                        // Create new user with Indian details
+                        const indianNames = [
+                            "Aarav Sharma", "Vihaan Patel", "Advait Singh", "Ananya Gupta", 
+                            "Diya Kumar", "Ishaan Reddy", "Myra Chatterjee", "Reyansh Malhotra"
+                        ];
+                        const indianCities = [
+                            "Mumbai, Maharashtra", "Delhi, NCR", "Bangalore, Karnataka", 
+                            "Chennai, Tamil Nadu", "Kolkata, West Bengal", "Hyderabad, Telangana",
+                            "Pune, Maharashtra", "Ahmedabad, Gujarat"
+                        ];
+                        
+                        const randomName = indianNames[Math.floor(Math.random() * indianNames.length)];
+                        const randomCity = indianCities[Math.floor(Math.random() * indianCities.length)];
+                        
+                        user = {
+                            id: this.nextId.user++,
+                            wallet_address: walletAddress,
+                            email: `${randomName.toLowerCase().replace(' ', '.')}@example.com`,
+                            name: randomName,
+                            location: randomCity,
+                            created_at: new Date().toISOString()
+                        };
+                        
+                        this.users.set(walletAddress, user);
+                        this.creditScores.set(user.id, this.generateCreditScore(user));
+                        this.creditHistory.set(user.id, this.generateCreditHistory(user.id));
+                    }
+
+                    const creditScore = this.creditScores.get(user.id);
+                    
+                    // Generate JWT token (simplified)
+                    const token = btoa(JSON.stringify({
+                        walletAddress: walletAddress,
+                        userId: user.id,
+                        exp: Date.now() + 7 * 24 * 60 * 60 * 1000 // 7 days
+                    }));
+
+                    return {
+                        success: true,
+                        token: token,
+                        user: user,
+                        creditScore: creditScore
+                    };
+                } catch (error) {
+                    console.error('Authentication error:', error);
+                    return {
+                        success: false,
+                        error: 'Authentication failed'
+                    };
+                }
+            }
+
+            // Asset methods
+            async getAssets(userId) {
+                try {
+                    const userAssets = Array.from(this.assets.values()).filter(asset => asset.user_id === userId);
+                    return { success: true, assets: userAssets };
+                } catch (error) {
+                    console.error('Get assets error:', error);
+                    return { success: false, error: 'Failed to fetch assets' };
+                }
+            }
+
+            async mintAsset(userId, assetData) {
+                try {
+                    const newAsset = {
+                        id: this.nextId.asset++,
+                        user_id: userId,
+                        name: assetData.name,
+                        description: assetData.description,
+                        asset_type: assetData.assetType,
+                        value_inr: assetData.valueInr,
+                        location: "India",
+                        token_id: `asset_${Date.now()}`,
+                        is_verified: true,
+                        is_collateral: false,
+                        metadata: assetData.metadata || {},
+                        created_at: new Date().toISOString()
+                    };
+
+                    this.assets.set(newAsset.id, newAsset);
+                    
+                    // Add transaction record
+                    const transaction = {
+                        id: this.nextId.transaction++,
+                        user_id: userId,
+                        transaction_type: "mint",
+                        amount: assetData.valueInr,
+                        asset_id: newAsset.id,
+                        status: "confirmed",
+                        metadata: { asset_name: assetData.name },
+                        created_at: new Date().toISOString()
+                    };
+                    this.transactions.set(transaction.id, transaction);
+
+                    return { success: true, asset: newAsset };
+                } catch (error) {
+                    console.error('Mint asset error:', error);
+                    return { success: false, error: 'Failed to mint asset' };
+                }
+            }
+
+            // Loan methods
+            async getLoans(userId) {
+                try {
+                    const userLoans = Array.from(this.loans.values()).filter(loan => loan.user_id === userId);
+                    return { success: true, loans: userLoans };
+                } catch (error) {
+                    console.error('Get loans error:', error);
+                    return { success: false, error: 'Failed to fetch loans' };
+                }
+            }
+
+            async requestLoan(userId, loanData) {
+                try {
+                    const collateralAssets = loanData.collateralAssetIds.map(id => this.assets.get(parseInt(id)));
+                    const totalCollateralValue = collateralAssets.reduce((sum, asset) => sum + asset.value_inr, 0);
+                    
+                    const ltvRatio = (loanData.loanAmount / totalCollateralValue) * 100;
+                    
+                    // Calculate interest rate based on LTV and credit score
+                    const creditScore = this.creditScores.get(userId);
+                    const baseRate = 12.5;
+                    const riskAdjustment = Math.max(0, (ltvRatio - 40) * 0.1) + (850 - creditScore.credit_score) * 0.01;
+                    const interestRate = baseRate + riskAdjustment;
+
+                    const newLoan = {
+                        id: this.nextId.loan++,
+                        user_id: userId,
+                        loan_amount: loanData.loanAmount,
+                        collateral_amount: totalCollateralValue,
+                        interest_rate: parseFloat(interestRate.toFixed(2)),
+                        duration_days: loanData.durationDays,
+                        status: "active",
+                        collateral_assets: loanData.collateralAssetIds,
+                        loan_terms: {
+                            ltv_ratio: parseFloat(ltvRatio.toFixed(2)),
+                            emi_amount: this.calculateEMI(loanData.loanAmount, interestRate, loanData.durationDays),
+                            start_date: new Date().toISOString().split('T')[0]
+                        },
+                        created_at: new Date().toISOString()
+                    };
+
+                    this.loans.set(newLoan.id, newLoan);
+
+                    // Update assets as collateral
+                    loanData.collateralAssetIds.forEach(assetId => {
+                        const asset = this.assets.get(parseInt(assetId));
+                        if (asset) {
+                            asset.is_collateral = true;
+                        }
+                    });
+
+                    // Add transaction
+                    const transaction = {
+                        id: this.nextId.transaction++,
+                        user_id: userId,
+                        transaction_type: "loan_disbursed",
+                        amount: loanData.loanAmount,
+                        loan_id: newLoan.id,
+                        status: "confirmed",
+                        metadata: { loan_amount: loanData.loanAmount },
+                        created_at: new Date().toISOString()
+                    };
+                    this.transactions.set(transaction.id, transaction);
+
+                    return { success: true, loan: newLoan };
+                } catch (error) {
+                    console.error('Request loan error:', error);
+                    return { success: false, error: 'Failed to process loan request' };
+                }
+            }
+
+            calculateEMI(principal, annualRate, days) {
+                const monthlyRate = annualRate / 12 / 100;
+                const months = days / 30;
+                const emi = principal * monthlyRate * Math.pow(1 + monthlyRate, months) / 
+                           (Math.pow(1 + monthlyRate, months) - 1);
+                return Math.round(emi);
+            }
+
+            async getLoanOffers() {
+                try {
+                    const offers = Array.from(this.loanOffers.values());
+                    return { success: true, offers: offers };
+                } catch (error) {
+                    console.error('Get loan offers error:', error);
+                    return { success: false, error: 'Failed to fetch loan offers' };
+                }
+            }
+
+            // Credit methods
+            async getCreditScore(userId) {
+                try {
+                    const creditScore = this.creditScores.get(userId);
+                    return { success: true, creditScore: creditScore };
+                } catch (error) {
+                    console.error('Get credit score error:', error);
+                    return { success: false, error: 'Failed to fetch credit score' };
+                }
+            }
+
+            async recalculateCreditScore(userId) {
+                try {
+                    const user = Array.from(this.users.values()).find(u => u.id === userId);
+                    if (user) {
+                        const newScore = this.generateCreditScore(user);
+                        this.creditScores.set(userId, newScore);
+                        return { success: true, creditScore: newScore };
+                    }
+                    return { success: false, error: "User not found" };
+                } catch (error) {
+                    console.error('Recalculate credit score error:', error);
+                    return { success: false, error: 'Failed to recalculate credit score' };
+                }
+            }
+
+            async getCreditHistory(userId) {
+                try {
+                    const history = this.creditHistory.get(userId) || [];
+                    return { success: true, history: history };
+                } catch (error) {
+                    console.error('Get credit history error:', error);
+                    return { success: false, error: 'Failed to fetch credit history' };
+                }
+            }
+
+            // Transaction methods
+            async getTransactions(userId) {
+                try {
+                    const userTransactions = Array.from(this.transactions.values())
+                        .filter(tx => tx.user_id === userId)
+                        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                        .slice(0, 10); // Last 10 transactions
+                    
+                    return { success: true, transactions: userTransactions };
+                } catch (error) {
+                    console.error('Get transactions error:', error);
+                    return { success: false, error: 'Failed to fetch transactions' };
+                }
+            }
+
+            // Intent methods
+            async getIntents(userId) {
+                try {
+                    const userIntents = Array.from(this.intents.values()).filter(intent => intent.user_id === userId);
+                    return { success: true, intents: userIntents };
+                } catch (error) {
+                    console.error('Get intents error:', error);
+                    return { success: false, error: 'Failed to fetch intents' };
+                }
+            }
+
+            async createIntent(userId, intentData) {
+                try {
+                    const newIntent = {
+                        id: this.nextId.intent++,
+                        user_id: userId,
+                        intent_type: intentData.intentType,
+                        amount: intentData.amount,
+                        description: intentData.description,
+                        status: "active",
+                        created_at: new Date().toISOString()
+                    };
+
+                    this.intents.set(newIntent.id, newIntent);
+                    return { success: true, intent: newIntent };
+                } catch (error) {
+                    console.error('Create intent error:', error);
+                    return { success: false, error: 'Failed to create intent' };
+                }
+            }
+
+            // Governance methods
+            async getProposals() {
+                try {
+                    const proposals = Array.from(this.proposals.values());
+                    return { success: true, proposals: proposals };
+                } catch (error) {
+                    console.error('Get proposals error:', error);
+                    return { success: false, error: 'Failed to fetch proposals' };
+                }
+            }
+
+            async getGovernancePower(userId) {
+                try {
+                    // Simulate governance power based on assets and activity
+                    const userAssets = Array.from(this.assets.values()).filter(asset => asset.user_id === userId);
+                    const totalValue = userAssets.reduce((sum, asset) => sum + asset.value_inr, 0);
+                    
+                    // 1 NEX per 100,000 INR of assets
+                    const governancePower = Math.floor(totalValue / 100000);
+                    
+                    return { success: true, power: governancePower };
+                } catch (error) {
+                    console.error('Get governance power error:', error);
+                    return { success: false, error: 'Failed to fetch governance power' };
+                }
+            }
+        }
+
+        // Initialize backend
+        const backend = new SovereignNexusBackend();
+
+        // DOM Elements
+        const elements = {
+            loader: document.getElementById('loader'),
+            notification: document.getElementById('notification'),
+            notificationText: document.getElementById('notification-text'),
+            walletBtn: document.getElementById('walletBtn'),
+            walletModal: document.getElementById('walletModal'),
+            closeWalletModal: document.getElementById('closeWalletModal'),
+            cancelWalletBtn: document.getElementById('cancelWalletBtn'),
+            mintRwaBtn: document.getElementById('mintRwaBtn'),
+            mintRwaModal: document.getElementById('mintRwaModal'),
+            closeMintModal: document.getElementById('closeMintModal'),
+            confirmMintBtn: document.getElementById('confirmMintBtn'),
+            borrowBtn: document.getElementById('borrowBtn'),
+            borrowModal: document.getElementById('borrowModal'),
+            closeBorrowModal: document.getElementById('closeBorrowModal'),
+            confirmBorrowBtn: document.getElementById('confirmBorrowBtn'),
+            navLinks: document.querySelectorAll('.nav-links a'),
+            tabContents: document.querySelectorAll('.tab-content'),
+            circleFg: document.querySelector('.circle-fg'),
+            circleText: document.querySelector('.circle-text'),
+            portfolioChart: null,
+            assetTabs: document.querySelectorAll('[data-asset-tab]'),
+            assetList: document.getElementById('assetList'),
+            assetDetails: document.getElementById('assetDetails'),
+            loanOffers: document.getElementById('loanOffers'),
+            collateralSelect: document.getElementById('collateralSelect'),
+            borrowCollateral: document.getElementById('borrowCollateral'),
+            requestLoanBtn: document.getElementById('requestLoanBtn'),
+            assetsList: document.getElementById('assets-list'),
+            activityList: document.getElementById('activity-list'),
+            dashboardTitle: document.getElementById('dashboard-title'),
+            dashboardSubtitle: document.getElementById('dashboard-subtitle'),
+            mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+            mobileNav: document.getElementById('mobileNav'),
+            mobileNavOverlay: document.getElementById('mobileNavOverlay'),
+            closeMobileNav: document.getElementById('closeMobileNav'),
+            mobileWalletBtn: document.getElementById('mobileWalletBtn'),
+            refreshCreditBtn: document.getElementById('refreshCreditBtn'),
+            creditCircle: document.getElementById('creditCircle'),
+            creditScoreDisplay: document.getElementById('credit-score-display'),
+            creditDescription: document.getElementById('credit-description'),
+            creditRank: document.getElementById('credit-rank'),
+            creditTrend: document.getElementById('credit-trend'),
+            creditFactors: document.getElementById('creditFactors'),
+            creditHistory: document.getElementById('creditHistory'),
+            createIntentBtn: document.getElementById('createIntentBtn'),
+            intentsList: document.getElementById('intentsList'),
+            proposalsList: document.getElementById('proposalsList'),
+            votingPower: document.getElementById('votingPower'),
+            themeToggle: document.getElementById('themeToggle'),
+            advancedWidgets: document.getElementById('advanced-widgets'),
+            riskScore: document.getElementById('risk-score'),
+            riskLevel: document.getElementById('risk-level'),
+            riskChange: document.getElementById('risk-change'),
+            monthlyIncome: document.getElementById('monthly-income'),
+            chartPeriods: document.querySelectorAll('.chart-period')
+        };
+
+        // Initialize the application
+        function initApp() {
+            // Hide loader after 3s
+            setTimeout(() => {
+                elements.loader.classList.add('fade');
+                setTimeout(() => elements.loader.style.display = 'none', 1000);
+            }, 3000);
+
+            // Initialize charts
+            initCharts();
+
+            // Initialize event listeners
+            initEventListeners();
+
+            // Check for existing session
+            checkExistingSession();
+
+            // Initialize theme
+            initTheme();
+        }
+
+        // Initialize theme
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+                elements.themeToggle.classList.add('active');
+            }
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            elements.themeToggle.classList.toggle('active');
+            
+            const isLight = document.body.classList.contains('light-theme');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        }
+
+        // Initialize charts
+        function initCharts() {
+            const ctx = document.getElementById('portfolioChart').getContext('2d');
+            elements.portfolioChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Day 1', 'Day 5', 'Day 10', 'Day 15', 'Day 20', 'Day 25', 'Day 30'],
+                    datasets: [{
+                        label: 'Portfolio Value (₹)',
+                        data: [0, 0, 0, 0, 0, 0, 0],
+                        borderColor: '#4C7EFF',
+                        backgroundColor: 'rgba(76,126,255,0.2)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#4C7EFF',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: { 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#f8fafc',
+                            borderColor: '#4C7EFF',
+                            borderWidth: 1
+                        }
+                    }, 
+                    scales: { 
+                        y: { 
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        }
+                    } 
+                }
+            });
+
+            // Allocation chart
+            const allocationCtx = document.getElementById('allocationChart').getContext('2d');
+            elements.allocationChart = new Chart(allocationCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Real Estate', 'Gold', 'Commercial', 'Agricultural'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            '#4C7EFF',
+                            '#f59e0b',
+                            '#8b5cf6',
+                            '#10b981'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#f8fafc',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Income chart
+            const incomeCtx = document.getElementById('incomeChart').getContext('2d');
+            elements.incomeChart = new Chart(incomeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Monthly Income (₹)',
+                        data: [0, 0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                        borderColor: '#10b981',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize event listeners
+        function initEventListeners() {
+            // Theme toggle
+            elements.themeToggle.addEventListener('click', toggleTheme);
+
+            // Wallet connection
+            elements.walletBtn.addEventListener('click', () => {
+                elements.walletModal.classList.add('show');
+            });
+
+            elements.mobileWalletBtn.addEventListener('click', () => {
+                elements.walletModal.classList.add('show');
+                closeMobileNav();
+            });
+
+            elements.closeWalletModal.addEventListener('click', () => {
+                elements.walletModal.classList.remove('show');
+            });
+
+            elements.cancelWalletBtn.addEventListener('click', () => {
+                elements.walletModal.classList.remove('show');
+            });
+
+            document.querySelectorAll('.wallet-option').forEach(el => {
+                el.addEventListener('click', () => {
+                    connectWallet(el.dataset.wallet);
+                });
+            });
+
+            // Navigation
+            elements.navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchTab(link.dataset.tab);
+                    closeMobileNav();
+                });
+            });
+
+            // Mobile navigation
+            elements.mobileMenuBtn.addEventListener('click', openMobileNav);
+            elements.closeMobileNav.addEventListener('click', closeMobileNav);
+            elements.mobileNavOverlay.addEventListener('click', closeMobileNav);
+
+            // Mobile nav links
+            document.querySelectorAll('.mobile-nav-links a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchTab(link.dataset.tab);
+                    closeMobileNav();
+                });
+            });
+
+            // Asset tabs
+            elements.assetTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    elements.assetTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    filterAssets(tab.dataset.assetTab);
+                });
+            });
+
+            // Mint RWA
+            elements.mintRwaBtn.addEventListener('click', () => {
+                if (!appState.walletConnected) {
+                    showNotification('Please connect your wallet first', 'error');
+                    return;
+                }
+                elements.mintRwaModal.classList.add('show');
+            });
+
+            elements.closeMintModal.addEventListener('click', () => {
+                elements.mintRwaModal.classList.remove('show');
+            });
+
+            elements.confirmMintBtn.addEventListener('click', () => {
+                mintRWA();
+            });
+
+            // Borrow
+            elements.borrowBtn.addEventListener('click', () => {
+                if (!appState.walletConnected) {
+                    showNotification('Please connect your wallet first', 'error');
+                    return;
+                }
+                elements.borrowModal.classList.add('show');
+            });
+
+            elements.closeBorrowModal.addEventListener('click', () => {
+                elements.borrowModal.classList.remove('show');
+            });
+
+            elements.confirmBorrowBtn.addEventListener('click', () => {
+                borrowAgainstAssets();
+            });
+
+            // Request loan
+            elements.requestLoanBtn.addEventListener('click', () => {
+                requestLoan();
+            });
+
+            // Update LTV ratio when borrow amount changes
+            document.getElementById('borrowAmount').addEventListener('input', updateLTVRatio);
+
+            // Credit report
+            document.getElementById('creditReportBtn').addEventListener('click', () => {
+                if (!appState.walletConnected) {
+                    showNotification('Please connect your wallet first', 'error');
+                    return;
+                }
+                switchTab('credit');
+            });
+
+            // Refresh credit score
+            elements.refreshCreditBtn.addEventListener('click', () => {
+                refreshCreditScore();
+            });
+
+            // Add asset button
+            document.getElementById('addAssetBtn').addEventListener('click', () => {
+                if (!appState.walletConnected) {
+                    showNotification('Please connect your wallet first', 'error');
+                    return;
+                }
+                elements.mintRwaModal.classList.add('show');
+            });
+
+            // Intent button
+            document.getElementById('intentBtn').addEventListener('click', () => {
+                if (!appState.walletConnected) {
+                    showNotification('Please connect your wallet first', 'error');
+                    return;
+                }
+                switchTab('intents');
+            });
+
+            // Create intent
+            elements.createIntentBtn.addEventListener('click', () => {
+                createIntent();
+            });
+
+            // Chart period selectors
+            elements.chartPeriods.forEach(period => {
+                period.addEventListener('click', () => {
+                    elements.chartPeriods.forEach(p => p.classList.remove('active'));
+                    period.classList.add('active');
+                    updateChartPeriod(period.dataset.period);
+                });
+            });
+        }
+
+        // Update chart period
+        function updateChartPeriod(period) {
+            // In a real app, this would fetch new data based on the period
+            showNotification(`Updated chart to show ${period} data`, 'info');
+        }
+
+        // Mobile navigation functions
+        function openMobileNav() {
+            elements.mobileNav.classList.add('show');
+            elements.mobileNavOverlay.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileNav() {
+            elements.mobileNav.classList.remove('show');
+            elements.mobileNavOverlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Check for existing session
+        function checkExistingSession() {
+            const token = localStorage.getItem('jwtToken');
+            const walletAddress = localStorage.getItem('walletAddress');
+            
+            if (token && walletAddress) {
+                try {
+                    const decoded = JSON.parse(atob(token));
+                    if (decoded.exp > Date.now()) {
+                        appState.jwtToken = token;
+                        appState.walletAddress = walletAddress;
+                        appState.user = { id: decoded.userId, wallet_address: walletAddress };
+                        appState.walletConnected = true;
+                        
+                        updateUIAfterLogin();
+                        loadUserData();
+                    } else {
+                        localStorage.removeItem('jwtToken');
+                        localStorage.removeItem('walletAddress');
+                    }
+                } catch (e) {
+                    localStorage.removeItem('jwtToken');
+                    localStorage.removeItem('walletAddress');
+                }
+            }
+        }
+
+        // Connect wallet
+        async function connectWallet(walletName) {
+            try {
+                const walletAddress = generateMockWalletAddress();
+                
+                const result = await backend.authenticateWallet(
+                    walletAddress, 
+                    'mock-signature-' + Date.now(), 
+                    'Sovereign Nexus Authentication'
+                );
+
+                if (result.success) {
+                    appState.jwtToken = result.token;
+                    appState.walletAddress = walletAddress;
+                    appState.user = result.user;
+                    appState.creditScore = result.creditScore;
+                    appState.walletConnected = true;
+                    
+                    localStorage.setItem('jwtToken', result.token);
+                    localStorage.setItem('walletAddress', walletAddress);
+                    
+                    updateUIAfterLogin();
+                    loadUserData();
+                    
+                    elements.walletModal.classList.remove('show');
+                    showNotification(`${walletName} wallet connected successfully`, 'success');
+                } else {
+                    showNotification(result.error || 'Failed to connect wallet', 'error');
+                }
+            } catch (error) {
+                console.error('Wallet connection error:', error);
+                showNotification('Failed to connect wallet', 'error');
+            }
+        }
+
+        // Generate mock wallet address for demo
+        function generateMockWalletAddress() {
+            const chars = '0123456789abcdef';
+            let address = 'addr_test1';
+            for (let i = 0; i < 58; i++) {
+                address += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return address;
+        }
+
+        // Update UI after login
+        function updateUIAfterLogin() {
+            elements.walletBtn.innerHTML = `<i class="fas fa-wallet"></i> Connected (${appState.user.name})`;
+            elements.walletBtn.classList.add('connected');
+            elements.mobileWalletBtn.innerHTML = `<i class="fas fa-wallet"></i> Connected (${appState.user.name})`;
+            elements.mobileWalletBtn.classList.add('connected');
+            
+            elements.dashboardTitle.textContent = `Welcome back, ${appState.user.name.split(' ')[0]}`;
+            elements.dashboardSubtitle.textContent = `Your gateway to on-chain real-world asset lending & digital identity on Cardano`;
+            
+            // Show advanced widgets
+            elements.advancedWidgets.style.display = 'grid';
+        }
+
+        // Load user data
+        async function loadUserData() {
+            try {
+                await Promise.all([
+                    loadAssets(),
+                    loadLoans(),
+                    loadCreditScore(),
+                    loadTransactions(),
+                    loadIntents(),
+                    loadGovernanceData()
+                ]);
+                
+                updateDashboard();
+                updateLendingData();
+                updateCreditTab();
+                updateIntentsTab();
+                updateGovernanceTab();
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showNotification('Failed to load user data', 'error');
+            }
+        }
+
+        // Load assets
+        async function loadAssets() {
+            const result = await backend.getAssets(appState.user.id);
+            if (result.success) {
+                appState.assets = result.assets;
+                renderAssets();
+                populateCollateralSelects();
+            } else {
+                showNotification(result.error || 'Failed to load assets', 'error');
+            }
+        }
+
+        // Load loans
+        async function loadLoans() {
+            const result = await backend.getLoans(appState.user.id);
+            if (result.success) {
+                appState.loans = result.loans;
+            } else {
+                showNotification(result.error || 'Failed to load loans', 'error');
+            }
+        }
+
+        // Load credit score
+        async function loadCreditScore() {
+            const result = await backend.getCreditScore(appState.user.id);
+            if (result.success) {
+                appState.creditScore = result.creditScore;
+            } else {
+                showNotification(result.error || 'Failed to load credit score', 'error');
+            }
+        }
+
+        // Load transactions
+        async function loadTransactions() {
+            const result = await backend.getTransactions(appState.user.id);
+            if (result.success) {
+                appState.transactions = result.transactions;
+            } else {
+                showNotification(result.error || 'Failed to load transactions', 'error');
+            }
+        }
+
+        // Load intents
+        async function loadIntents() {
+            const result = await backend.getIntents(appState.user.id);
+            if (result.success) {
+                appState.intents = result.intents;
+            } else {
+                showNotification(result.error || 'Failed to load intents', 'error');
+            }
+        }
+
+        // Load governance data
+        async function loadGovernanceData() {
+            const [proposalsResult, powerResult] = await Promise.all([
+                backend.getProposals(),
+                backend.getGovernancePower(appState.user.id)
+            ]);
+            
+            if (proposalsResult.success) {
+                appState.proposals = proposalsResult.proposals;
+            } else {
+                showNotification(proposalsResult.error || 'Failed to load proposals', 'error');
+            }
+            
+            if (powerResult.success) {
+                appState.governancePower = powerResult.power;
+            } else {
+                showNotification(powerResult.error || 'Failed to load governance power', 'error');
+            }
+        }
+
+        // Update dashboard with loaded data
+        function updateDashboard() {
+            // Update stats
+            const totalPortfolio = appState.assets.reduce((sum, asset) => sum + (asset.value_inr || 0), 0);
+            document.getElementById('portfolioStat').querySelector('.value').textContent = `₹${(totalPortfolio/100000).toFixed(1)}L`;
+            document.getElementById('portfolioStat').querySelector('.change').innerHTML = `<i class="fas fa-arrow-up"></i> +${Math.floor(Math.random() * 15) + 10}% this month`;
+            
+            if (appState.creditScore) {
+                document.getElementById('trustStat').querySelector('.value').textContent = appState.creditScore.trust_score;
+                document.getElementById('creditStat').querySelector('.value').textContent = appState.creditScore.credit_score;
+                document.getElementById('trustStat').querySelector('.change').innerHTML = `<i class="fas fa-arrow-up"></i> +${Math.floor(Math.random() * 5) + 3} since last week`;
+                document.getElementById('creditStat').querySelector('.change').textContent = appState.creditScore.credit_score >= 750 ? 'Excellent rating' : 'Good rating';
+                
+                // Update trust score circle
+                animateTrustScore(appState.creditScore.trust_score);
+                
+                // Update trust rank
+                const trustRank = appState.creditScore.trust_score >= 90 ? 'Top 3%' : 
+                                 appState.creditScore.trust_score >= 80 ? 'Top 10%' : 
+                                 appState.creditScore.trust_score >= 70 ? 'Top 25%' : 'Average';
+                document.getElementById('trust-rank').textContent = trustRank;
+                
+                document.getElementById('trust-description').textContent = 
+                    appState.creditScore.trust_score >= 80 ? 'Excellent Trust Level • Verified Identity + Collateralized Assets' :
+                    appState.creditScore.trust_score >= 60 ? 'Good Trust Level • Some verification needed' :
+                    'Basic Trust Level • Complete verification to improve';
+            }
+            
+            const activeLoans = appState.loans.filter(loan => loan.status === 'active').length;
+            document.getElementById('loansStat').querySelector('.value').textContent = activeLoans;
+            document.getElementById('loansStat').querySelector('.change').textContent = activeLoans > 0 ? `${activeLoans} active loans` : 'No active loans';
+            
+            // Update portfolio chart
+            updatePortfolioChart(totalPortfolio);
+            
+            // Render assets on dashboard
+            renderDashboardAssets();
+            
+            // Render activity
+            renderActivity();
+            
+            // Update advanced widgets
+            updateAdvancedWidgets(totalPortfolio);
+        }
+
+        // Update advanced widgets
+        function updateAdvancedWidgets(totalPortfolio) {
+            // Update risk metrics
+            elements.riskScore.textContent = '12.5%';
+            elements.riskLevel.style.width = '12.5%';
+            elements.riskLevel.className = 'risk-level risk-low';
+            
+            // Update monthly income
+            elements.monthlyIncome.textContent = '₹85K';
+            
+            // Update allocation chart
+            elements.allocationChart.data.datasets[0].data = [7500000, 2500000, 1500000, 1000000];
+            elements.allocationChart.update();
+            
+            // Update income chart
+            elements.incomeChart.data.datasets[0].data = [75000, 82000, 78000, 85000, 90000, 88000];
+            elements.incomeChart.update();
+        }
+
+        // Update lending data
+        function updateLendingData() {
+            const collateralValue = appState.assets
+                .filter(asset => asset.is_collateral)
+                .reduce((sum, asset) => sum + (asset.value_inr || 0), 0);
+            
+            const availableCredit = collateralValue * 0.6; // 60% LTV
+            const outstandingLoans = appState.loans
+                .filter(loan => loan.status === 'active')
+                .reduce((sum, loan) => sum + (loan.loan_amount || 0), 0);
+            
+            document.getElementById('available-credit').textContent = `₹${(availableCredit/100000).toFixed(1)}L`;
+            document.getElementById('collateral-value').textContent = `₹${(collateralValue/100000).toFixed(1)}L`;
+            document.getElementById('outstanding-loans').textContent = `₹${(outstandingLoans/100000).toFixed(1)}L`;
+            
+            const activeLoans = appState.loans.filter(loan => loan.status === 'active').length;
+            document.getElementById('outstanding-loans').nextElementSibling.textContent = 
+                `Across ${activeLoans} loans`;
+            
+            // Update loan offers
+            renderLoanOffers();
+        }
+
+        // Update credit tab
+        function updateCreditTab() {
+            if (!appState.creditScore) return;
+            
+            // Animate credit score
+            animateCreditScore(appState.creditScore.credit_score);
+            
+            // Update credit rank
+            const creditRank = appState.creditScore.credit_score >= 800 ? 'Excellent' :
+                              appState.creditScore.credit_score >= 750 ? 'Very Good' :
+                              appState.creditScore.credit_score >= 700 ? 'Good' :
+                              appState.creditScore.credit_score >= 650 ? 'Fair' : 'Poor';
+            elements.creditRank.textContent = creditRank;
+            
+            // Update credit trend
+            const trend = Math.random() > 0.5 ? 'up' : 'down';
+            const change = Math.floor(Math.random() * 10) + 1;
+            elements.creditTrend.textContent = trend === 'up' ? `↑ ${change}` : `↓ ${change}`;
+            elements.creditTrend.style.background = trend === 'up' ? 'var(--success)' : 'var(--danger)';
+            
+            // Update credit description
+            elements.creditDescription.textContent = 
+                appState.creditScore.credit_score >= 750 ? 'Excellent credit profile with strong repayment history' :
+                appState.creditScore.credit_score >= 700 ? 'Good credit profile with consistent repayment history' :
+                appState.creditScore.credit_score >= 650 ? 'Fair credit profile with room for improvement' :
+                'Credit profile needs improvement';
+            
+            // Render credit factors
+            renderCreditFactors();
+            
+            // Render credit history
+            renderCreditHistory();
+        }
+
+        // Update intents tab
+        function updateIntentsTab() {
+            renderIntents();
+        }
+
+        // Update governance tab
+        function updateGovernanceTab() {
+            // Update stats
+            document.getElementById('governance-power').textContent = `${appState.governancePower || 0} NEX`;
+            document.getElementById('active-proposals').textContent = appState.proposals?.length || 0;
+            document.getElementById('voting-participation').textContent = `${Math.floor(Math.random() * 30) + 70}%`;
+            document.getElementById('delegated-votes').textContent = Math.floor(Math.random() * 1000);
+            
+            // Render proposals
+            renderProposals();
+            
+            // Render voting power
+            renderVotingPower();
+        }
+
+        // Animate trust score
+        function animateTrustScore(score) {
+            const circumference = 565;
+            const offset = circumference - (score / 100) * circumference;
+            
+            let currentScore = 0;
+            const interval = setInterval(() => {
+                if (currentScore >= score) {
+                    clearInterval(interval);
+                    return;
+                }
+                currentScore++;
+                document.getElementById('trust-score-display').innerHTML = `${currentScore}<span style="font-size:1.2rem;">/100</span>`;
+                const currentOffset = circumference - (currentScore / 100) * circumference;
+                elements.circleFg.style.strokeDashoffset = currentOffset;
+            }, 20);
+        }
+
+        // Animate credit score
+        function animateCreditScore(score) {
+            const circumference = 565;
+            const offset = circumference - (score / 850) * circumference;
+            
+            let currentScore = 0;
+            const interval = setInterval(() => {
+                if (currentScore >= score) {
+                    clearInterval(interval);
+                    return;
+                }
+                currentScore++;
+                elements.creditScoreDisplay.innerHTML = `${currentScore}<span style="font-size:1.2rem;">/850</span>`;
+                const currentOffset = circumference - (currentScore / 850) * circumference;
+                elements.creditCircle.style.strokeDashoffset = currentOffset;
+            }, 10);
+        }
+
+        // Update portfolio chart
+        function updatePortfolioChart(totalPortfolio) {
+            const baseValue = totalPortfolio * 0.8;
+            const growthData = [];
+            
+            for (let i = 0; i < 7; i++) {
+                const growth = (totalPortfolio - baseValue) * (i / 6);
+                growthData.push(Math.round(baseValue + growth));
+            }
+            
+            elements.portfolioChart.data.datasets[0].data = growthData;
+            elements.portfolioChart.update();
+        }
+
+        // Render assets on dashboard
+        function renderDashboardAssets() {
+            if (appState.assets.length === 0) {
+                elements.assetsList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                        <i class="fas fa-coins" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No assets found. Mint your first RWA to get started.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const displayAssets = appState.assets.slice(0, 3);
+            
+            elements.assetsList.innerHTML = displayAssets.map(asset => {
+                const value = asset.value_inr || 0;
+                const type = asset.asset_type;
+                
+                let iconColor = '#6366f1';
+                let iconText = 'RE';
+                
+                if (type === 'gold') {
+                    iconColor = '#f59e0b';
+                    iconText = 'AU';
+                } else if (type === 'agricultural') {
+                    iconColor = '#10b981';
+                    iconText = 'AG';
+                } else if (type === 'commercial') {
+                    iconColor = '#8b5cf6';
+                    iconText = 'CO';
+                }
+                
+                return `
+                    <div class="asset-item" data-asset="${asset.id}">
+                        <div class="asset-icon" style="background:${iconColor};">${iconText}</div>
+                        <div style="flex:1;">
+                            <h3>${asset.name}</h3>
+                            <p>${type.charAt(0).toUpperCase() + type.slice(1)} • ₹${(value/100000).toFixed(1)}L</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:1.8rem;font-weight:800;">₹${(value/100000).toFixed(1)}L</div>
+                            <span style="color:var(--success)">+${Math.floor(Math.random() * 10) + 5}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.querySelectorAll('#assets-list .asset-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const assetId = item.dataset.asset;
+                    showAssetDetails(assetId);
+                });
+            });
+        }
+
+        // Render activity
+        function renderActivity() {
+            if (appState.transactions.length === 0) {
+                elements.activityList.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No recent activity</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const recentTransactions = appState.transactions.slice(0, 3);
+            
+            elements.activityList.innerHTML = recentTransactions.map(tx => {
+                let iconColor = '#10b981';
+                let iconClass = 'fa-money-bill-wave';
+                let amountColor = 'var(--success)';
+                let amountText = `+₹${(tx.amount/100000).toFixed(1)}L`;
+                
+                if (tx.transaction_type === 'mint') {
+                    iconColor = '#6366f1';
+                    iconClass = 'fa-coins';
+                    amountColor = 'var(--cardano-blue)';
+                    amountText = 'Minted';
+                } else if (tx.transaction_type.includes('loan')) {
+                    iconColor = '#f59e0b';
+                    iconClass = 'fa-hand-holding-usd';
+                    amountColor = 'var(--warning)';
+                    amountText = `₹${(tx.amount/100000).toFixed(1)}L`;
+                }
+                
+                const timeAgo = new Date(tx.created_at).toLocaleDateString();
+                
+                return `
+                    <div class="activity-item">
+                        <div style="width:50px;height:50px;background:${iconColor};border-radius:12px;display:grid;place-items:center;color:white;font-size:1.5rem;">
+                            <i class="fas ${iconClass}"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <p><strong>${tx.transaction_type.replace('_', ' ').toUpperCase()}</strong></p>
+                            <span style="color:var(--text-muted)">${timeAgo}</span>
+                        </div>
+                        <span style="color:${amountColor}">${amountText}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render assets in assets tab
+        function renderAssets() {
+            if (appState.assets.length === 0) {
+                elements.assetList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                        <i class="fas fa-coins" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No assets found. Connect your wallet or mint a new RWA.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            elements.assetList.innerHTML = appState.assets.map(asset => {
+                const value = asset.value_inr || 0;
+                const type = asset.asset_type;
+                
+                let iconColor = '#6366f1';
+                let iconText = 'RE';
+                
+                if (type === 'gold') {
+                    iconColor = '#f59e0b';
+                    iconText = 'AU';
+                } else if (type === 'agricultural') {
+                    iconColor = '#10b981';
+                    iconText = 'AG';
+                } else if (type === 'commercial') {
+                    iconColor = '#8b5cf6';
+                    iconText = 'CO';
+                }
+                
+                return `
+                    <div class="asset-item" data-asset="${asset.id}">
+                        <div class="asset-icon" style="background:${iconColor};">${iconText}</div>
+                        <div style="flex:1;">
+                            <h3>${asset.name}</h3>
+                            <p>${type.charAt(0).toUpperCase() + type.slice(1)} • ${asset.location} • ₹${(value/100000).toFixed(1)}L</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:1.8rem;font-weight:800;">₹${(value/100000).toFixed(1)}L</div>
+                            ${asset.is_collateral ? '<span style="background:var(--warning);color:white;padding:.3rem .8rem;border-radius:999px;">Collateral</span>' : 
+                              '<span style="background:var(--success);color:white;padding:.3rem .8rem;border-radius:999px;">Available</span>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.querySelectorAll('#assetList .asset-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const assetId = item.dataset.asset;
+                    showAssetDetails(assetId);
+                });
+            });
+        }
+
+        // Filter assets by type
+        function filterAssets(type) {
+            const assetItems = document.querySelectorAll('#assetList .asset-item');
+            
+            assetItems.forEach(item => {
+                const assetId = item.dataset.asset;
+                const asset = appState.assets.find(a => a.id == assetId);
+                
+                if (!asset) return;
+                
+                const assetType = asset.asset_type;
+                
+                if (type === 'all' || 
+                    (type === 'rwa' && ['real_estate', 'gold', 'agricultural', 'commercial', 'vehicle'].includes(assetType)) ||
+                    (type === 'nft' && assetType === 'art') ||
+                    (type === 'credentials' && assetType === 'credential')) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Show asset details
+        function showAssetDetails(assetId) {
+            const asset = appState.assets.find(a => a.id == assetId);
+            
+            if (!asset) return;
+            
+            const value = asset.value_inr || 0;
+            const type = asset.asset_type;
+            
+            elements.assetDetails.innerHTML = `
+                <h3 style="margin-bottom: 1rem;">${asset.name}</h3>
+                <p style="margin-bottom: 1.5rem; color: var(--text-muted);">${asset.description}</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: var(--bg-glass); padding: 1rem; border-radius: 12px;">
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">Type</div>
+                        <div style="font-weight: 600;">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+                    </div>
+                    <div style="background: var(--bg-glass); padding: 1rem; border-radius: 12px;">
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">Value</div>
+                        <div style="font-weight: 600;">₹${(value/100000).toFixed(1)} Lakhs</div>
+                    </div>
+                    <div style="background: var(--bg-glass); padding: 1rem; border-radius: 12px;">
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">Location</div>
+                        <div style="font-weight: 600;">${asset.location}</div>
+                    </div>
+                    <div style="background: var(--bg-glass); padding: 1rem; border-radius: 12px;">
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">Status</div>
+                        <div style="font-weight: 600;">${asset.is_verified ? 'Verified' : 'Pending'}</div>
+                    </div>
+                </div>
+                
+                ${asset.metadata && Object.keys(asset.metadata).length > 0 ? `
+                <div style="margin-bottom: 1.5rem;">
+                    <h4 style="margin-bottom: 0.5rem;">Asset Details</h4>
+                    <div style="background: var(--bg-glass); padding: 1rem; border-radius: 12px;">
+                        ${Object.entries(asset.metadata).map(([key, value]) => `
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="color: var(--text-muted);">${key.replace('_', ' ').toUpperCase()}</span>
+                                <span style="font-weight: 600;">${value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+                
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn use-collateral-btn" data-asset="${asset.id}" style="flex: 1;" ${asset.is_collateral ? 'disabled' : ''}>
+                        <i class="fas fa-hand-holding-usd"></i> ${asset.is_collateral ? 'Used as Collateral' : 'Use as Collateral'}
+                    </button>
+                    <button class="btn btn-secondary" style="flex: 1;">
+                        <i class="fas fa-chart-line"></i> View History
+                    </button>
+                </div>
+            `;
+            
+            if (!asset.is_collateral) {
+                document.querySelector('.use-collateral-btn').addEventListener('click', (e) => {
+                    const assetId = e.target.dataset.asset;
+                    useAssetAsCollateral(assetId);
+                });
+            }
+        }
+
+        // Use asset as collateral
+        function useAssetAsCollateral(assetId) {
+            const asset = appState.assets.find(a => a.id == assetId);
+            if (asset) {
+                asset.is_collateral = true;
+                showNotification(`${asset.name} is now being used as collateral`, 'success');
+                updateLendingData();
+                renderAssets();
+            }
+        }
+
+        // Populate collateral selects
+        function populateCollateralSelects() {
+            elements.collateralSelect.innerHTML = '<option value="">Choose an asset</option>';
+            elements.borrowCollateral.innerHTML = '<option value="">Choose collateral</option>';
+            
+            appState.assets.forEach(asset => {
+                const value = asset.value_inr || 0;
+                if (value > 0 && !asset.is_collateral) {
+                    const option1 = document.createElement('option');
+                    option1.value = asset.id;
+                    option1.textContent = `${asset.name} (₹${(value/100000).toFixed(1)}L)`;
+                    elements.collateralSelect.appendChild(option1);
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = asset.id;
+                    option2.textContent = `${asset.name} (₹${(value/100000).toFixed(1)}L)`;
+                    elements.borrowCollateral.appendChild(option2);
+                }
+            });
+        }
+
+        // Render loan offers
+        async function renderLoanOffers() {
+            const result = await backend.getLoanOffers();
+            if (result.success) {
+                const offers = result.offers;
+                
+                if (offers.length === 0) {
+                    elements.loanOffers.innerHTML = `
+                        <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <i class="fas fa-hand-holding-usd" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>No loan offers available</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                elements.loanOffers.innerHTML = offers.map(offer => {
+                    return `
+                        <div class="asset-item">
+                            <div class="asset-icon" style="background:var(--cardano-blue);">
+                                <i class="fas fa-hand-holding-usd"></i>
+                            </div>
+                            <div style="flex:1;">
+                                <h3>${offer.description}</h3>
+                                <p>Max: ₹${(offer.max_amount/100000).toFixed(1)}L • Min: ₹${(offer.min_amount/100000).toFixed(1)}L • ${offer.max_duration_days/30} months</p>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:1.8rem;font-weight:800;">${offer.interest_rate}%</div>
+                                <span style="color:var(--text-muted)">APR</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Update LTV ratio
+        function updateLTVRatio() {
+            const borrowAmount = parseFloat(document.getElementById('borrowAmount').value) || 0;
+            const collateralSelect = document.getElementById('borrowCollateral');
+            const selectedAssetId = collateralSelect.value;
+            
+            if (!selectedAssetId) {
+                document.getElementById('ltv-progress').style.width = '0%';
+                document.getElementById('ltv-ratio').textContent = '0%';
+                return;
+            }
+            
+            const asset = appState.assets.find(a => a.id == selectedAssetId);
+            if (!asset) return;
+            
+            const assetValue = asset.value_inr || 0;
+            const ltvRatio = (borrowAmount / assetValue) * 100;
+            
+            document.getElementById('ltv-progress').style.width = `${Math.min(ltvRatio, 100)}%`;
+            document.getElementById('ltv-ratio').textContent = `${Math.min(ltvRatio, 100).toFixed(1)}%`;
+            
+            let apr = 12.5;
+            if (ltvRatio > 50) apr = 14.5;
+            if (ltvRatio > 70) apr = 16.2;
+            
+            document.getElementById('loan-apr').textContent = `${apr}%`;
+        }
+
+        // Mint RWA
+        async function mintRWA() {
+            const assetName = document.getElementById('assetName').value;
+            const assetValue = document.getElementById('assetValue').value;
+            const assetType = document.getElementById('assetType').value;
+            const assetDescription = document.getElementById('assetDescription').value;
+            
+            if (!assetName || !assetValue || !assetDescription) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const result = await backend.mintAsset(appState.user.id, {
+                name: assetName,
+                description: assetDescription,
+                assetType: assetType,
+                valueInr: parseFloat(assetValue),
+                metadata: {
+                    description: assetDescription,
+                    type: assetType,
+                    minted_date: new Date().toISOString().split('T')[0]
+                }
+            });
+
+            if (result.success) {
+                appState.assets.push(result.asset);
+                
+                renderAssets();
+                renderDashboardAssets();
+                populateCollateralSelects();
+                updateDashboard();
+                updateLendingData();
+                
+                elements.mintRwaModal.classList.remove('show');
+                showNotification(`RWA "${assetName}" minted successfully!`, 'success');
+                
+                document.getElementById('assetName').value = '';
+                document.getElementById('assetValue').value = '';
+                document.getElementById('assetDescription').value = '';
+            } else {
+                showNotification(result.error || 'Failed to mint RWA', 'error');
+            }
+        }
+
+        // Borrow against assets
+        async function borrowAgainstAssets() {
+            const borrowAmount = parseFloat(document.getElementById('borrowAmount').value);
+            const collateralId = document.getElementById('borrowCollateral').value;
+            
+            if (!borrowAmount || !collateralId) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const collateralAsset = appState.assets.find(a => a.id == collateralId);
+            
+            if (!collateralAsset) {
+                showNotification('Selected collateral not found', 'error');
+                return;
+            }
+            
+            const assetValue = collateralAsset.value_inr || 0;
+            const maxLoanAmount = assetValue * 0.6;
+            
+            if (borrowAmount > maxLoanAmount) {
+                showNotification(`Loan amount exceeds maximum of ₹${(maxLoanAmount/100000).toFixed(1)}L based on collateral`, 'error');
+                return;
+            }
+            
+            const result = await backend.requestLoan(appState.user.id, {
+                loanAmount: borrowAmount,
+                durationDays: 365,
+                collateralAssetIds: [collateralId]
+            });
+
+            if (result.success) {
+                appState.loans.push(result.loan);
+                collateralAsset.is_collateral = true;
+                
+                updateDashboard();
+                updateLendingData();
+                
+                elements.borrowModal.classList.remove('show');
+                showNotification(`Loan request for ₹${(borrowAmount/100000).toFixed(1)}L submitted successfully!`, 'success');
+                
+                document.getElementById('borrowAmount').value = '';
+                document.getElementById('borrowCollateral').value = '';
+            } else {
+                showNotification(result.error || 'Failed to process loan request', 'error');
+            }
+        }
+
+        // Request loan
+        async function requestLoan() {
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value);
+            const loanDuration = parseInt(document.getElementById('loanDuration').value);
+            const collateralId = document.getElementById('collateralSelect').value;
+            
+            if (!loanAmount || !loanDuration || !collateralId) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const collateralAsset = appState.assets.find(a => a.id == collateralId);
+            
+            if (!collateralAsset) {
+                showNotification('Selected collateral not found', 'error');
+                return;
+            }
+            
+            const result = await backend.requestLoan(appState.user.id, {
+                loanAmount: loanAmount,
+                durationDays: loanDuration * 30,
+                collateralAssetIds: [collateralId]
+            });
+
+            if (result.success) {
+                appState.loans.push(result.loan);
+                
+                updateDashboard();
+                updateLendingData();
+                
+                showNotification(`Loan request for ₹${(loanAmount/100000).toFixed(1)}L submitted successfully!`, 'success');
+                
+                document.getElementById('loanAmount').value = '';
+                document.getElementById('loanDuration').value = '';
+                document.getElementById('collateralSelect').value = '';
+            } else {
+                showNotification(result.error || 'Failed to process loan request', 'error');
+            }
+        }
+
+        // Refresh credit score
+        async function refreshCreditScore() {
+            const result = await backend.recalculateCreditScore(appState.user.id);
+            if (result.success) {
+                appState.creditScore = result.creditScore;
+                updateCreditTab();
+                showNotification('Credit score refreshed successfully', 'success');
+            } else {
+                showNotification(result.error || 'Failed to refresh credit score', 'error');
+            }
+        }
+
+        // Render credit factors
+        function renderCreditFactors() {
+            if (!appState.creditScore || !appState.creditScore.credit_factors) {
+                elements.creditFactors.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        <i class="fas fa-chart-bar" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No credit factors available</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const factors = appState.creditScore.credit_factors;
+            
+            elements.creditFactors.innerHTML = Object.entries(factors).map(([key, value]) => {
+                const label = key.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                const width = `${value}%`;
+                
+                return `
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>${label}</span>
+                            <span>${value}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${width};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render credit history
+        async function renderCreditHistory() {
+            const result = await backend.getCreditHistory(appState.user.id);
+            if (result.success) {
+                const history = result.history;
+                
+                if (history.length === 0) {
+                    elements.creditHistory.innerHTML = `
+                        <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <p>No credit history available</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                elements.creditHistory.innerHTML = history.map(entry => {
+                    const changeClass = entry.change >= 0 ? 'var(--success)' : 'var(--danger)';
+                    const changeIcon = entry.change >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+                    
+                    return `
+                        <div class="activity-item">
+                            <div style="flex:1;">
+                                <p><strong>Credit Score Update</strong></p>
+                                <span style="color:var(--text-muted)">${entry.date}</span>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:1.5rem;font-weight:800;">${entry.score}</div>
+                                <span style="color:${changeClass}"><i class="fas ${changeIcon}"></i> ${Math.abs(entry.change)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                showNotification(result.error || 'Failed to load credit history', 'error');
+            }
+        }
+
+        // Create intent
+        async function createIntent() {
+            const intentType = document.getElementById('intentType').value;
+            const intentAmount = document.getElementById('intentAmount').value;
+            const intentDescription = document.getElementById('intentDescription').value;
+            
+            if (!intentType || !intentAmount || !intentDescription) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const result = await backend.createIntent(appState.user.id, {
+                intentType: intentType,
+                amount: parseFloat(intentAmount),
+                description: intentDescription
+            });
+
+            if (result.success) {
+                appState.intents.push(result.intent);
+                updateIntentsTab();
+                
+                showNotification(`Intent created successfully!`, 'success');
+                
+                document.getElementById('intentType').value = '';
+                document.getElementById('intentAmount').value = '';
+                document.getElementById('intentDescription').value = '';
+            } else {
+                showNotification(result.error || 'Failed to create intent', 'error');
+            }
+        }
+
+        // Render intents
+        function renderIntents() {
+            if (appState.intents.length === 0) {
+                elements.intentsList.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        <i class="fas fa-bullseye" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No active intents found</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            elements.intentsList.innerHTML = appState.intents.map(intent => {
+                let iconColor = '#4C7EFF';
+                let iconClass = 'fa-bullseye';
+                
+                if (intent.intent_type === 'borrow') {
+                    iconColor = '#f59e0b';
+                    iconClass = 'fa-hand-holding-usd';
+                } else if (intent.intent_type === 'lend') {
+                    iconColor = '#10b981';
+                    iconClass = 'fa-coins';
+                }
+                
+                const timeAgo = new Date(intent.created_at).toLocaleDateString();
+                
+                return `
+                    <div class="asset-item">
+                        <div class="asset-icon" style="background:${iconColor};">
+                            <i class="fas ${iconClass}"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <h3>${intent.intent_type.toUpperCase()} Intent</h3>
+                            <p>${intent.description}</p>
+                            <span style="color:var(--text-muted)">Created: ${timeAgo}</span>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:1.8rem;font-weight:800;">₹${(intent.amount/100000).toFixed(1)}L</div>
+                            <span style="background:var(--cardano-blue);color:white;padding:.3rem .8rem;border-radius:999px;">${intent.status}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render proposals
+        function renderProposals() {
+            if (!appState.proposals || appState.proposals.length === 0) {
+                elements.proposalsList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                        <i class="fas fa-vote-yea" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No active proposals at this time</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            elements.proposalsList.innerHTML = appState.proposals.map(proposal => {
+                const totalVotes = proposal.votes_for + proposal.votes_against;
+                const forPercentage = totalVotes > 0 ? (proposal.votes_for / totalVotes * 100).toFixed(1) : 0;
+                const againstPercentage = totalVotes > 0 ? (proposal.votes_against / totalVotes * 100).toFixed(1) : 0;
+                
+                const endDate = new Date(proposal.end_date).toLocaleDateString();
+                
+                return `
+                    <div class="asset-item">
+                        <div class="asset-icon" style="background:var(--cardano-blue);">
+                            <i class="fas fa-vote-yea"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <h3>${proposal.title}</h3>
+                            <p>${proposal.description}</p>
+                            <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                                <span style="color:var(--success)"><i class="fas fa-check"></i> ${forPercentage}% For</span>
+                                <span style="color:var(--danger)"><i class="fas fa-times"></i> ${againstPercentage}% Against</span>
+                                <span style="color:var(--text-muted)">Ends: ${endDate}</span>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <button class="btn" style="margin-bottom: 0.5rem;">
+                                <i class="fas fa-check"></i> Vote For
+                            </button>
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Vote Against
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render voting power
+        function renderVotingPower() {
+            if (!appState.governancePower) {
+                elements.votingPower.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        <i class="fas fa-chart-pie" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Connect wallet to view voting power</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            elements.votingPower.innerHTML = `
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <div style="font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem;">${appState.governancePower}</div>
+                    <div style="color: var(--text-muted);">Governance Power (NEX)</div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Delegated</span>
+                        <span>${Math.floor(appState.governancePower * 0.3)} NEX</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%;"></div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>Available</span>
+                        <span>${Math.floor(appState.governancePower * 0.7)} NEX</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 70%;"></div>
+                    </div>
+                </div>
+                <button class="btn" style="width: 100%;">
+                    <i class="fas fa-user-friends"></i> Delegate Votes
+                </button>
+            `;
+        }
+
+        // Switch between tabs
+        function switchTab(tabName) {
+            elements.navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.tab === tabName) {
+                    link.classList.add('active');
+                }
+            });
+
+            document.querySelectorAll('.mobile-nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.tab === tabName) {
+                    link.classList.add('active');
+                }
+            });
+
+            elements.tabContents.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.id === tabName) {
+                    tab.classList.add('active');
+                }
+            });
+
+            appState.currentTab = tabName;
+            
+            if (tabName === 'assets' && appState.walletConnected) {
+                renderAssets();
+            } else if (tabName === 'lending' && appState.walletConnected) {
+                updateLendingData();
+            } else if (tabName === 'credit' && appState.walletConnected) {
+                updateCreditTab();
+            } else if (tabName === 'intents' && appState.walletConnected) {
+                updateIntentsTab();
+            } else if (tabName === 'governance' && appState.walletConnected) {
+                updateGovernanceTab();
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            elements.notificationText.textContent = message;
+            elements.notification.className = 'notification';
+            
+            if (type === 'error') {
+                elements.notification.classList.add('error');
+            } else if (type === 'warning') {
+                elements.notification.classList.add('warning');
+            } else if (type === 'info') {
+                elements.notification.style.background = 'var(--cardano-blue)';
+            }
+            
+            elements.notification.classList.add('show');
+            
+            setTimeout(() => {
+                elements.notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
